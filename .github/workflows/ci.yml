@@ -1,0 +1,145 @@
+name: EMS checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - run: ./mvnw -B verify
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: backend-test-reports
+          path: |
+            backend/target/surefire-reports/*.xml
+            backend/target/failsafe-reports/*.xml
+            backend/target/site/jacoco/
+          retention-days: 7
+
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24.13.0'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test -- --reporter=default --reporter=junit --outputFile.junit=test-results/vitest.xml
+      - run: npm run build
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: frontend-test-report
+          path: frontend/test-results/vitest.xml
+          retention-days: 7
+
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24.13.0'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Generate runner-local credentials
+        shell: bash
+        run: |
+          umask 077
+          exec 3>&1
+          {
+            echo 'SPRING_PROFILES_ACTIVE=dev'
+            echo 'DEMO_SEED=true'
+            echo 'BCRYPT_COST=10'
+            for key in DB_PASSWORD MYSQL_ROOT_PASSWORD DEMO_ADMIN_PASSWORD DEMO_HR_PASSWORD DEMO_EMPLOYEE_PASSWORD; do
+              value=$(openssl rand -hex 24)
+              printf '::add-mask::%s\n' "$value" >&3
+              printf '%s=%s\n' "$key" "$value"
+            done
+            value=$(openssl rand -base64 32)
+            printf '::add-mask::%s\n' "$value" >&3
+            printf 'JWT_KEY=%s\n' "$value"
+          } > .env
+      - run: docker compose config --quiet
+      - run: docker compose up --build -d --wait --wait-timeout 150
+      - name: Wait for the frontend API proxy
+        shell: bash
+        run: |
+          for attempt in {1..30}; do
+            code=$(curl --max-time 4 -s -o /dev/null -w '%{http_code}' http://localhost:3000/api/v1/auth/me || true)
+            if [[ "$code" == 401 ]]; then exit 0; fi
+            sleep 2
+          done
+          exit 1
+      - run: npm ci
+        working-directory: frontend
+      - run: npx playwright install --with-deps chromium
+        working-directory: frontend
+      - name: Run browser tests
+        shell: bash
+        run: |
+          set -a
+          source .env
+          set +a
+          cd frontend
+          PLAYWRIGHT_JUNIT_OUTPUT_FILE=test-results/playwright.xml npm run e2e -- --reporter=list,junit
+      - name: Redact runner-local credentials from the report
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          report = Path('frontend/test-results/playwright.xml')
+          env = Path('.env')
+          if report.exists() and env.exists():
+              text = report.read_text()
+              for line in env.read_text().splitlines():
+                  key, _, value = line.partition('=')
+                  if value and ('PASSWORD' in key or key == 'JWT_KEY'):
+                      text = text.replace(value, '[redacted]')
+              text = re.sub(r"(?i)\b[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\b", "[redacted-id]", text)
+              report.write_text(text)
+          PY
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: browser-test-results
+          path: |
+            frontend/test-results/playwright.xml
+            frontend/test-results/**/*.png
+          retention-days: 7
+      - run: docker compose ps
+        if: failure()
+      - run: docker compose down --volumes
+        if: always()

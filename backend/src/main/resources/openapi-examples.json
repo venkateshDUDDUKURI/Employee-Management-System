@@ -1,0 +1,489 @@
+{
+  "POST /api/v1/auth/login": {
+    "status": "200",
+    "response": {
+      "accessToken": "example.jwt.token",
+      "expiresIn": 900,
+      "user": {
+        "id": 1,
+        "email": "admin@example.test",
+        "role": "ADMIN",
+        "employeeId": null,
+        "mustChangePassword": false
+      }
+    },
+    "request": {
+      "email": "admin@example.test",
+      "password": "example-password"
+    }
+  },
+  "POST /api/v1/auth/refresh": {
+    "status": "200",
+    "response": {
+      "accessToken": "example.jwt.token",
+      "expiresIn": 900,
+      "user": {
+        "id": 1,
+        "email": "admin@example.test",
+        "role": "ADMIN",
+        "employeeId": null,
+        "mustChangePassword": false
+      }
+    }
+  },
+  "POST /api/v1/auth/logout": {
+    "status": "204"
+  },
+  "GET /api/v1/auth/me": {
+    "status": "200",
+    "response": {
+      "id": 1,
+      "email": "admin@example.test",
+      "role": "ADMIN",
+      "employeeId": null,
+      "mustChangePassword": false
+    }
+  },
+  "POST /api/v1/auth/change-password": {
+    "status": "200",
+    "response": {
+      "message": "Password changed. Sign in again."
+    },
+    "request": {
+      "currentPassword": "example-password",
+      "newPassword": "example-new-password"
+    }
+  },
+  "GET /api/v1/employees": {
+    "status": "200",
+    "response": {
+      "content": [
+        {
+          "id": 1,
+          "employeeCode": "EMP-000001",
+          "firstName": "Asha",
+          "lastName": "Sharma",
+          "email": "asha@example.test",
+          "jobTitle": "Software Engineer",
+          "hireDate": "2026-01-12",
+          "status": "ACTIVE",
+          "department": {
+            "id": 1,
+            "name": "Engineering"
+          },
+          "version": 0
+        }
+      ],
+      "page": 0,
+      "size": 10,
+      "totalElements": 1,
+      "totalPages": 1
+    }
+  },
+  "POST /api/v1/employees": {
+    "status": "201",
+    "response": {
+      "id": 1,
+      "employeeCode": "EMP-000001",
+      "firstName": "Asha",
+      "lastName": "Sharma",
+      "email": "asha@example.test",
+      "jobTitle": "Software Engineer",
+      "hireDate": "2026-01-12",
+      "status": "ACTIVE",
+      "department": {
+        "id": 1,
+        "name": "Engineering"
+      },
+      "version": 0,
+      "phone": "+919000000001",
+      "salary": 600000.0,
+      "currency": "INR",
+      "createdAt": "2026-01-12T09:00:00Z",
+      "updatedAt": "2026-01-12T09:00:00Z"
+    },
+    "request": {
+      "firstName": "Asha",
+      "lastName": "Sharma",
+      "email": "asha@example.test",
+      "phone": "+919000000001",
+      "jobTitle": "Software Engineer",
+      "departmentId": 1,
+      "hireDate": "2026-01-12",
+      "salary": 600000.0,
+      "status": "ACTIVE"
+    }
+  },
+  "GET /api/v1/employees/me": {
+    "status": "200",
+    "response": {
+      "id": 1,
+      "employeeCode": "EMP-000001",
+      "firstName": "Asha",
+      "lastName": "Sharma",
+      "email": "asha@example.test",
+      "jobTitle": "Software Engineer",
+      "hireDate": "2026-01-12",
+      "status": "ACTIVE",
+      "department": {
+        "id": 1,
+        "name": "Engineering"
+      },
+      "version": 0,
+      "phone": "+919000000001",
+      "salary": 600000.0,
+      "currency": "INR",
+      "createdAt": "2026-01-12T09:00:00Z",
+      "updatedAt": "2026-01-12T09:00:00Z"
+    }
+  },
+  "GET /api/v1/employees/{id}": {
+    "status": "200",
+    "response": {
+      "id": 1,
+      "employeeCode": "EMP-000001",
+      "firstName": "Asha",
+      "lastName": "Sharma",
+      "email": "asha@example.test",
+      "jobTitle": "Software Engineer",
+      "hireDate": "2026-01-12",
+      "status": "ACTIVE",
+      "department": {
+        "id": 1,
+        "name": "Engineering"
+      },
+      "version": 0,
+      "phone": "+919000000001",
+      "salary": 600000.0,
+      "currency": "INR",
+      "createdAt": "2026-01-12T09:00:00Z",
+      "updatedAt": "2026-01-12T09:00:00Z"
+    }
+  },
+  "PUT /api/v1/employees/{id}": {
+    "status": "200",
+    "response": {
+      "id": 1,
+      "employeeCode": "EMP-000001",
+      "firstName": "Asha",
+      "lastName": "Sharma",
+      "email": "asha@example.test",
+      "jobTitle": "Software Engineer",
+      "hireDate": "2026-01-12",
+      "status": "ACTIVE",
+      "department": {
+        "id": 1,
+        "name": "Engineering"
+      },
+      "version": 1,
+      "phone": "+919000000001",
+      "salary": 600000.0,
+      "currency": "INR",
+      "createdAt": "2026-01-12T09:00:00Z",
+      "updatedAt": "2026-01-12T09:00:00Z"
+    },
+    "request": {
+      "firstName": "Asha",
+      "lastName": "Sharma",
+      "email": "asha@example.test",
+      "phone": "+919000000001",
+      "jobTitle": "Software Engineer",
+      "departmentId": 1,
+      "hireDate": "2026-01-12",
+      "salary": 600000.0,
+      "version": 0
+    }
+  },
+  "PATCH /api/v1/employees/{id}/status": {
+    "status": "200",
+    "response": {
+      "id": 1,
+      "employeeCode": "EMP-000001",
+      "firstName": "Asha",
+      "lastName": "Sharma",
+      "email": "asha@example.test",
+      "jobTitle": "Software Engineer",
+      "hireDate": "2026-01-12",
+      "status": "INACTIVE",
+      "department": {
+        "id": 1,
+        "name": "Engineering"
+      },
+      "version": 1,
+      "phone": "+919000000001",
+      "salary": 600000.0,
+      "currency": "INR",
+      "createdAt": "2026-01-12T09:00:00Z",
+      "updatedAt": "2026-01-12T09:00:00Z"
+    },
+    "request": {
+      "status": "INACTIVE",
+      "version": 0
+    }
+  },
+  "DELETE /api/v1/employees/{id}": {
+    "status": "204"
+  },
+  "GET /api/v1/departments": {
+    "status": "200",
+    "response": [
+      {
+        "id": 1,
+        "name": "Engineering",
+        "description": "Product engineering",
+        "createdAt": "2026-01-12T09:00:00Z",
+        "updatedAt": "2026-01-12T09:00:00Z",
+        "version": 0
+      }
+    ]
+  },
+  "POST /api/v1/departments": {
+    "status": "201",
+    "response": {
+      "id": 1,
+      "name": "Engineering",
+      "description": "Product engineering",
+      "createdAt": "2026-01-12T09:00:00Z",
+      "updatedAt": "2026-01-12T09:00:00Z",
+      "version": 0
+    },
+    "request": {
+      "name": "Engineering",
+      "description": "Product engineering"
+    }
+  },
+  "GET /api/v1/departments/{id}": {
+    "status": "200",
+    "response": {
+      "id": 1,
+      "name": "Engineering",
+      "description": "Product engineering",
+      "createdAt": "2026-01-12T09:00:00Z",
+      "updatedAt": "2026-01-12T09:00:00Z",
+      "version": 0
+    }
+  },
+  "PUT /api/v1/departments/{id}": {
+    "status": "200",
+    "response": {
+      "id": 1,
+      "name": "Engineering",
+      "description": "Product engineering",
+      "createdAt": "2026-01-12T09:00:00Z",
+      "updatedAt": "2026-01-12T09:00:00Z",
+      "version": 1
+    },
+    "request": {
+      "name": "Engineering",
+      "description": "Product engineering",
+      "version": 0
+    }
+  },
+  "DELETE /api/v1/departments/{id}": {
+    "status": "204"
+  },
+  "GET /api/v1/users": {
+    "status": "200",
+    "response": {
+      "content": [
+        {
+          "id": 4,
+          "email": "new.employee@example.test",
+          "role": "EMPLOYEE",
+          "employeeId": 1,
+          "mustChangePassword": true,
+          "enabled": true,
+          "version": 0
+        }
+      ],
+      "page": 0,
+      "size": 10,
+      "totalElements": 1,
+      "totalPages": 1
+    }
+  },
+  "POST /api/v1/users": {
+    "status": "201",
+    "response": {
+      "id": 4,
+      "email": "new.employee@example.test",
+      "role": "EMPLOYEE",
+      "employeeId": 1,
+      "mustChangePassword": true,
+      "enabled": true,
+      "version": 0
+    },
+    "request": {
+      "email": "new.employee@example.test",
+      "role": "EMPLOYEE",
+      "employeeId": 1,
+      "temporaryPassword": "example-temporary-password"
+    }
+  },
+  "GET /api/v1/users/{id}": {
+    "status": "200",
+    "response": {
+      "id": 4,
+      "email": "new.employee@example.test",
+      "role": "EMPLOYEE",
+      "employeeId": 1,
+      "mustChangePassword": true,
+      "enabled": true,
+      "version": 0
+    }
+  },
+  "PATCH /api/v1/users/{id}": {
+    "status": "200",
+    "response": {
+      "id": 4,
+      "email": "new.employee@example.test",
+      "role": "EMPLOYEE",
+      "employeeId": 1,
+      "mustChangePassword": true,
+      "enabled": false,
+      "version": 1
+    },
+    "request": {
+      "role": "EMPLOYEE",
+      "enabled": false,
+      "version": 0
+    }
+  },
+  "POST /api/v1/users/{id}/reset-password": {
+    "status": "200",
+    "response": {
+      "message": "Temporary password set."
+    },
+    "request": {
+      "temporaryPassword": "example-temporary-password",
+      "version": 0
+    }
+  },
+  "GET /api/v1/dashboard/summary": {
+    "status": "200",
+    "response": {
+      "totalEmployees": 1,
+      "activeEmployees": 1,
+      "inactiveEmployees": 0,
+      "archivedEmployees": 0,
+      "totalDepartments": 1,
+      "employeesByDepartment": [
+        {
+          "id": 1,
+          "name": "Engineering",
+          "employeeCount": 1
+        }
+      ],
+      "recentHires": [
+        {
+          "id": 1,
+          "employeeCode": "EMP-000001",
+          "firstName": "Asha",
+          "lastName": "Sharma",
+          "email": "asha@example.test",
+          "jobTitle": "Software Engineer",
+          "hireDate": "2026-01-12",
+          "status": "ACTIVE",
+          "department": {
+            "id": 1,
+            "name": "Engineering"
+          },
+          "version": 0
+        }
+      ]
+    }
+  },
+  "GET /api/v1/audit-logs": {
+    "status": "200",
+    "response": {
+      "content": [
+        {
+          "id": 1,
+          "actorUserId": 1,
+          "action": "EMPLOYEE_CREATED",
+          "entityType": "EMPLOYEE",
+          "entityId": 1,
+          "summary": "Created an employee record.",
+          "requestId": "example-request-id",
+          "createdAt": "2026-01-12T09:00:00Z"
+        }
+      ],
+      "page": 0,
+      "size": 10,
+      "totalElements": 1,
+      "totalPages": 1
+    }
+  },
+  "errors": {
+    "400": {
+      "type": "about:blank",
+      "title": "Validation failed",
+      "status": 400,
+      "detail": "One or more fields are invalid.",
+      "code": "VALIDATION_ERROR",
+      "requestId": "example-request-id",
+      "fieldErrors": [
+        {
+          "field": "email",
+          "message": "Enter a valid email address."
+        }
+      ]
+    },
+    "401": {
+      "type": "about:blank",
+      "title": "Unauthorized",
+      "status": 401,
+      "detail": "Authentication is required or the credentials are invalid.",
+      "code": "UNAUTHENTICATED",
+      "requestId": "example-request-id"
+    },
+    "403": {
+      "type": "about:blank",
+      "title": "Forbidden",
+      "status": 403,
+      "detail": "You do not have access to this operation.",
+      "code": "FORBIDDEN",
+      "requestId": "example-request-id"
+    },
+    "404": {
+      "type": "about:blank",
+      "title": "Not Found",
+      "status": 404,
+      "detail": "The resource was not found.",
+      "code": "NOT_FOUND",
+      "requestId": "example-request-id"
+    },
+    "409": {
+      "type": "about:blank",
+      "title": "Conflict",
+      "status": 409,
+      "detail": "This record changed. Reload it and try again.",
+      "code": "STALE_VERSION",
+      "requestId": "example-request-id"
+    },
+    "415": {
+      "type": "about:blank",
+      "title": "Unsupported Media Type",
+      "status": 415,
+      "detail": "Unsupported Media Type",
+      "code": "UNSUPPORTED_MEDIA_TYPE",
+      "requestId": "example-request-id"
+    },
+    "429": {
+      "type": "about:blank",
+      "title": "Too Many Requests",
+      "status": 429,
+      "detail": "Too many sign-in attempts. Try again in a few minutes.",
+      "code": "RATE_LIMITED",
+      "requestId": "example-request-id"
+    },
+    "500": {
+      "type": "about:blank",
+      "title": "Internal Server Error",
+      "status": 500,
+      "detail": "An unexpected error occurred.",
+      "code": "INTERNAL_ERROR",
+      "requestId": "example-request-id"
+    }
+  }
+}
